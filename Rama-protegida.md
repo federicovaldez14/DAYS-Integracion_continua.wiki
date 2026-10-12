@@ -15,6 +15,14 @@ Configurado en **Settings → Rules → Rulesets**:
 
 ![Ruleset activo](images/11-ruleset.png)
 
+Reglas activas: **Restrict deletions**, **Require a pull request before merging**, **Require status checks to pass** y **Block force pushes**.
+
+![Reglas del ruleset](images/11b-ruleset-reglas.png)
+
+Check obligatorio: **`Build, pruebas y cobertura`**, reportado por GitHub Actions.
+
+![Check requerido por el ruleset](images/11c-ruleset-check-requerido.png)
+
 Las 4 reglas del ruleset, consultadas en la API pública de GitHub (`GET /repos/federicovaldez14/DAYS-Integracion_continua/rules/branches/main`):
 
 ```text
