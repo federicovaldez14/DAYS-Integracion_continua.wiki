@@ -13,7 +13,16 @@ Configurado en **Settings → Rules → Rulesets**:
 | Block force pushes | ✅ (viene activo por defecto) | Nadie puede reescribir el historial de `main`. |
 | Restrict deletions | ✅ (viene activo por defecto) | Nadie puede borrar `main`. |
 
-![Configuración del ruleset](images/11-ruleset.png)
+![Ruleset activo](images/11-ruleset.png)
+
+Las 4 reglas del ruleset, consultadas en la API pública de GitHub (`GET /repos/federicovaldez14/DAYS-Integracion_continua/rules/branches/main`):
+
+```text
+"type": "deletion"                 -> Restrict deletions
+"type": "non_fast_forward"         -> Block force pushes
+"type": "pull_request"             -> Require a pull request before merging
+"type": "required_status_checks"   -> "context": "Build, pruebas y cobertura"
+```
 
 El check requerido es el del job agregador y no los de la matriz (`Pruebas en Java 17` / `Pruebas en Java 21`), por la razón
 explicada en [[El pipeline|El-pipeline]]: el nombre es estable aunque cambien las versiones de Java, y ese job solo queda en verde
@@ -42,14 +51,22 @@ Lo detectan dos de mis pruebas de borde:
 - Con `3.8, 3.5` se necesitan 2.025: con `HALF_UP` el sistema le diría al estudiante **2.0**, y 2.0 no es suficiente según la regla del enunciado.
 - Con `2.0, 1.3` se necesitan 5.025: con `HALF_UP` le diría que **todavía puede aprobar con 5.0**, cuando según la regla ya no es posible.
 
-Resultado: la ejecución del PR queda en rojo y el botón de *merge* queda bloqueado por el ruleset.
+Resultado: el PR queda en rojo y no se puede integrar.
+
+**Pull Request:** [#1 — Redondea la nota necesaria al valor más cercano](https://github.com/federicovaldez14/DAYS-Integracion_continua/pull/1)
+(se deja abierto, sin integrar, como evidencia).
 
 ![Pull Request bloqueado](images/12-pr-bloqueado.png)
 
-![Detalle de los checks del PR](images/13-pr-checks.png)
-
-**Pull Request:** [Redondea la nota necesaria al valor más cercano](https://github.com/federicovaldez14/DAYS-Integracion_continua/pulls?q=is%3Apr)
-(se deja abierto, sin integrar, como evidencia).
+Lectura de la captura:
+- **"All checks have failed — 6 failing checks"** y el indicador **Checks failing** arriba a la derecha.
+- Los checks `CI / Build, pruebas y cobertura` tienen la etiqueta **Required**: es el check que exige el ruleset, y está en rojo,
+  así que GitHub no habilita el merge.
+- Hay **6** checks y no 3 porque el workflow se dispara dos veces para el mismo commit: una por el `push` a la rama
+  (`on: push` sin filtro de ramas) y otra por el `pull_request`. Cada evento ejecuta los 3 jobs (Java 17, Java 21 y el agregador).
+  El que importa para el merge es el de `pull_request`, que prueba el resultado de **mezclar** la rama con `main`.
+  En un proyecto real se podría limitar `push` a `main` para no gastar el doble de minutos de runner; aquí lo dejé como venía
+  en la plantilla porque así cada rama recibe retroalimentación aunque todavía no tenga PR.
 
 ## Qué demuestra
 
